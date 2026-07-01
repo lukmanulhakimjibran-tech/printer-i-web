@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PrintBot - Bluetooth Printer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#0D1117',
+                        surface: '#161B22',
+                        card: '#1C2333',
+                        border: '#2D3748',
+                        accent: '#00E5A0',
+                        'accent-dim': '#00B87D',
+                        action: '#FF6B35',
+                        'action-dim': '#E05A2A',
+                        txt: '#E6EDF3',
+                        muted: '#8B949E',
+                        success: '#3FB950',
+                        danger: '#F85149',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0D1117; color: #E6EDF3; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2D3748; border-radius: 4px; }
+
+        /* Latar belakang animasi */
+        .bg-glow {
+            position: fixed; top: -120px; right: -120px; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+            animation: glowPulse 6s ease-in-out infinite;
+        }
+        .bg-glow-2 {
+            position: fixed; bottom: 80px; left: -100px; width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(255,107,53,0.06) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+            animation: glowPulse 8s ease-in-out infinite reverse;
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* Tab panel */
+        .tab-panel { display: none; animation: fadeUp 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Navigasi bawah */
+        .nav-btn { transition: all 0.25s ease; position: relative; }
+        .nav-btn::after {
+            content: ''; position: absolute; top: -2px; left: 50%; transform: translateX(-50%) scaleX(0);
+            width: 24px; height: 3px; border-radius: 3px; background: #00E5A0;
+            transition: transform 0.3s ease;
+        }
+        .nav-btn.active { color: #00E5A0; }
+        .nav-btn.active::after { transform: translateX(-50%) scaleX(1); }
+
+        /* Kertas resi */
+        .receipt-paper {
+            background: #FAFAF8; color: #1a1a1a; font-family: 'Courier New', monospace;
+            font-size: 11px; line-height: 1.5; width: 280px; margin: 0 auto;
+            padding: 24px 12px; position: relative;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+        .receipt-paper::before, .receipt-paper::after {
+            content: ''; position: absolute; left: 0; right: 0; height: 12px;
+            background:
+                linear-gradient(135deg, #0D1117 33.33%, transparent 33.33%) 0 0,
+                linear-gradient(225deg, #0D1117 33.33%, transparent 33.33%) 0 0;
+            background-size: 12px 12px; background-repeat: repeat-x;
+        }
+        .receipt-paper::before { top: -12px; }
+        .receipt-paper::after { bottom: -12px; transform: rotate(180deg); }
+
+        /* Input kustom */
+        .field-input {
+            background: #0D1117; border: 1px solid #2D3748; border-radius: 10px;
+            padding: 10px 14px; color: #E6EDF3; font-size: 14px; width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .field-input:focus {
+            border-color: #00E5A0; box-shadow: 0 0 0 3px rgba(0,229,160,0.12);
+        }
+        .field-input::placeholder { color: #4A5568; }
+
+        /* Tombol utama */
+        .btn-primary {
+            background: linear-gradient(135deg, #00E5A0, #00B87D);
+            color: #0D1117; font-weight: 700; border: none; border-radius: 12px;
+            padding: 14px 24px; font-size: 15px; cursor: pointer;
+            transition: all 0.25s ease; font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 4px 16px rgba(0,229,160,0.25);
+        }
+        .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(0,229,160,0.2); }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .btn-action {
+            background: linear-gradient(135deg, #FF6B35, #E05A2A);
+            color: #fff; font-weight: 700; border: none; border-radius: 12px;
+            padding: 14px 24px; font-size: 15px; cursor: pointer;
+            transition: all 0.25s ease; font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 4px 16px rgba(255,107,53,0.25);
+        }
+        .btn-action:active { transform: scale(0.97); }
+
+        .btn-outline {
+            background: transparent; border: 1.5px solid #2D3748; color: #8B949E;
+            border-radius: 10px; padding: 10px 16px; font-size: 13px; cursor: pointer;
+            transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .btn-outline:hover { border-color: #00E5A0; color: #00E5A0; }
+
+        /* Toast */
+        .toast-container { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast {
+            padding: 14px 18px; border-radius: 12px; font-size: 13px; font-weight: 500;
+            transform: translateY(-20px); opacity: 0; transition: all 0.35s ease;
+            pointer-events: auto; backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-success { background: rgba(63,185,80,0.15); color: #3FB950; border-color: rgba(63,185,80,0.2); }
+        .toast-error { background: rgba(248,81,73,0.15); color: #F85149; border-color: rgba(248,81,73,0.2); }
+        .toast-info { background: rgba(0,229,160,0.12); color: #00E5A0; border-color: rgba(0,229,160,0.2); }
+
+        /* Status dot animasi */
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .status-dot.connected { background: #3FB950; box-shadow: 0 0 8px rgba(63,185,80,0.5); animation: dotPulse 2s infinite; }
+        .status-dot.disconnected { background: #F85149; }
+        @keyframes dotPulse {
+            0%, 100% { box-shadow: 0 0 4px rgba(63,185,80,0.3); }
+            50% { box-shadow: 0 0 12px rgba(63,185,80,0.6); }
+        }
+
+        /* Item resi animasi */
+        .item-row { animation: slideIn 0.25s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Loading spinner */
+        .spinner {
+            width: 20px; height: 20px; border: 2.5px solid rgba(13,17,23,0.3);
+            border-top-color: #0D1117; border-radius: 50%; animation: spin 0.7s linear infinite;
+            display: inline-block; vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Gambar preview area */
+        .img-drop-zone {
+            border: 2px dashed #2D3748; border-radius: 16px; padding: 40px 20px;
+            text-align: center; transition: all 0.3s; cursor: pointer;
+        }
+        .img-drop-zone:hover, .img-drop-zone.dragover {
+            border-color: #00E5A0; background: rgba(0,229,160,0.04);
+        }
+
+        /* Riwayat item */
+        .history-item {
+            transition: all 0.2s; border-left: 3px solid transparent;
+        }
+        .history-item:hover { border-left-color: #00E5A0; background: rgba(0,229,160,0.03); }
+
+        /* Modal overlay */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: #161B22; border: 1px solid #2D3748; border-radius: 20px;
+            padding: 32px 24px; max-width: 320px; width: 90%; text-align: center;
+            transform: scale(0.9); transition: transform 0.3s;
+        }
+        .modal-overlay.show .modal-box { transform: scale(1); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+    <!-- Efek latar belakang -->
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Modal Cetak -->
+    <div id="printModal" class="modal-overlay" role="dialog" aria-label="Mencetak">
+        <div class="modal-box">
+            <div class="spinner" style="width:36px;height:36px;border-width:3px;border-color:rgba(0,229,160,0.2);border-top-color:#00E5A0;margin:0 auto 16px;"></div>
+            <p class="text-txt font-semibold text-lg" id="modalTitle">Mencetak...</p>
+            <p class="text-muted text-sm mt-2" id="modalDesc">Mengirim data ke printer</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-bg/80 border-b border-border">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-accent-dim flex items-center justify-center">
+                    <span class="material-icons-round text-bg text-lg">print</span>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold font-mono tracking-tight text-txt leading-none">PrintBot</h1>
+                    <p class="text-[10px] text-muted mt-0.5">Bluetooth Thermal Printer</p>
+                </div>
+            </div>
+            <div id="headerStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border">
+                <span class="status-dot disconnected" id="headerDot"></span>
+                <span class="text-xs text-muted" id="headerText">Belum terhubung</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="relative z-10 max-w-lg mx-auto px-4 pt-5">
+
+        <!-- TAB: Koneksi -->
+        <section id="tabConnect" class="tab-panel active" aria-label="Koneksi Bluetooth">
+            <div class="bg-card rounded-2xl border border-border p-6 mb-4">
+                <h2 class="text-lg font-bold mb-1">Hubungkan Printer</h2>
+                <p class="text-muted text-sm mb-6">Pastikan printer thermal sudah menyala dan mode pairing aktif</p>
+
+                <button id="btnConnect" class="btn-primary w-full flex items-center justify-center gap-2" onclick="handleConnect()">
+                    <span class="material-icons-round text-xl">bluetooth</span>
+                    <span id="btnConnectText">Cari Printer Bluetooth</span>
+                </button>
+
+                <div id="printerInfo" class="hidden mt-5 p-4 bg-bg rounded-xl border border-border">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
+                            <span class="material-icons-round text-success">check_circle</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-txt" id="printerName">-</p>
+                            <p class="text-xs text-muted" id="printerId">-</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Lebar Kertas</label>
+                            <select id="paperWidth" class="field-input text-sm py-2" onchange="state.printer.width = parseInt(this.value)">
+                                <option value="384">58mm (384 dot)</option>
+                                <option value="576">80mm (576 dot)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Karakter/Baris</label>
+                            <select id="charsPerLine" class="field-input text-sm py-2" onchange="state.printer.charsPerLine = parseInt(this.value)">
+                                <option value="32">32 karakter</option>
+                                <option value="48">48 karakter</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-outline flex-1 text-xs" onclick="printTest()">
+                            <span class="material-icons-round text-sm align-middle mr-1">receipt_long</span>Cetak Tes
+                        </button>
+                        <button class="btn-outline flex-1 text-xs text-danger border-danger/30 hover:border-danger hover:text-danger" onclick="handleDisconnect()">
+                            <span class="material-icons-round text-sm align-middle mr-1">bluetooth_disabled</span>Putuskan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-card rounded-2xl border border-border p-5">
+                <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
+                    <span class="material-icons-round text-accent text-lg">info</span>Panduan
+                </h3>
+                <ul class="text-xs text-muted space-y-2.5 leading-relaxed">
+                    <li class="flex gap-2"><span class="text-accent font-bold">1.</span> Nyalakan printer thermal Bluetooth</li>
+                    <li class="flex gap-2"><span class="text-accent font-bold">2.</span> Tekan tombol "Cari Printer" di atas</li>
+                    <li class="flex gap-2"><span class="text-accent font-bold">3.</span> Pilih printer dari daftar yang muncul</li>
+                    <li class="flex gap-2"><span class="text-accent font-bold">4.</span> Gunakan tab Resi atau Gambar untuk mencetak</li>
+                    <li class="flex gap-2"><span class="text-accent font-bold">5.</span> Pastikan menggunakan browser Chrome/Edge</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- TAB: Resi -->
+        <section id="tabReceipt" class="tab-panel" aria-label="Cetak Resi">
+            <!-- Form -->
+            <div class="bg-card rounded-2xl border border-border p-5 mb-4">
+                <h2 class="text-lg font-bold mb-4">Buat Resi</h2>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs text-muted block mb-1">Nama Toko</label>
+                        <input type="text" class="field-input" id="storeName" value="TOKO SEJAHTERA" oninput="updateReceiptPreview()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Alamat</label>
+                            <input type="text" class="field-input text-sm" id="storeAddr" value="Jl. Merdeka No. 123" oninput="updateReceiptPreview()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Telepon</label>
+                            <input type="text" class="field-input text-sm" id="storePhone" value="0812-3456-7890" oninput="updateReceiptPreview()">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Kasir</label>
+                            <input type="text" class="field-input text-sm" id="cashierName" value="Admin" oninput="updateReceiptPreview()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-muted block mb-1">No. Transaksi</label>
+                            <input type="text" class="field-input text-sm" id="trxNo" oninput="updateReceiptPreview()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Item -->
+            <div class="bg-card rounded-2xl border border-border p-5 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold">Daftar Item</h3>
+                    <button class="text-accent text-xs font-semibold flex items-center gap-1" onclick="addItem()">
+                        <span class="material-icons-round text-base">add_circle</span>Tambah
+                    </button>
+                </div>
+                <div id="itemsList" class="space-y-2.5"></div>
+
+                <div class="border-t border-border mt-4 pt-4 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Diskon (Rp)</label>
+                            <input type="number" class="field-input text-sm" id="discount" value="0" min="0" oninput="updateReceiptPreview()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-muted block mb-1">Metode Bayar</label>
+                            <select id="payMethod" class="field-input text-sm" onchange="updateReceiptPreview()">
+                                <option>Tunai</option>
+                                <option>QRIS</option>
+                                <option>Debit</option>
+                                <option>Kredit</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-muted block mb-1">Jumlah Bayar (Rp)</label>
+                        <input type="number" class="field-input text-sm" id="amountPaid" value="50000" min="0" oninput="updateReceiptPreview()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Resi -->
+            <div class="mb-4 overflow-x-auto">
+                <div class="receipt-paper" id="receiptPreview"></div>
+            </div>
+
+            <button class="btn-primary w-full flex items-center justify-center gap-2 mb-4" onclick="printReceipt()">
+                <span class="material-icons-round text-xl">print</span>Cetak Resi
+            </button>
+        </section>
+
+        <!-- TAB: Gambar -->
+        <section id="tabImage" class="tab-panel" aria-label="Cetak Gambar">
+            <div class="bg-card rounded-2xl border border-border p-5 mb-4">
+                <h2 class="text-lg font-bold mb-4">Cetak Gambar</h2>
+
+                <div id="imgDropZone" class="img-drop-zone" onclick="document.getElementById('imgInput').click()">
+                    <span class="material-icons-round text-4xl text-muted mb-2 block">add_photo_alternate</span>
+                    <p class="text-sm text-muted">Ketuk untuk ambil foto atau pilih gambar</p>
+                    <p class="text-xs text-muted/50 mt-1">JPG, PNG, WebP</p>
+                </div>
+                <input type="file" id="imgInput" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
+
+                <div id="imgControls" class="hidden mt-4 space-y-3">
+                    <div>
+                        <label class="text-xs text-muted block mb-1">Threshold Kecerahan: <span id="threshVal">128</span></label>
+                        <input type="range" id="imgThreshold" min="50" max="220" value="128" class="w-full accent-accent" oninput="processImage()">
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-outline flex-1 text-xs" onclick="document.getElementById('imgInput').click()">
+                            <span class="material-icons-round text-sm align-middle mr-1">refresh</span>Ganti Gambar
+                        </button>
+                        <button class="btn-outline flex-1 text-xs" onclick="clearImage()">
+                            <span class="material-icons-round text-sm align-middle mr-1">delete</span>Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="imgPreviewArea" class="hidden space-y-4 mb-4">
+                <div class="bg-card rounded-2xl border border-border p-4">
+                    <p class="text-xs text-muted mb-2 font-semibold">Gambar Asli</p>
+                    <div class="bg-bg rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                        <img id="imgOriginal" class="max-w-full max-h-48 object-contain" alt="Original">
+                    </div>
+                </div>
+                <div class="bg-card rounded-2xl border border-border p-4">
+                    <p class="text-xs text-muted mb-2 font-semibold">Preview Monokrom (yang akan dicetak)</p>
+                    <div class="bg-bg rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                        <canvas id="canvasMono" class="max-w-full" style="image-rendering: pixelated;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnPrintImg" class="btn-action w-full flex items-center justify-center gap-2 mb-4 hidden" onclick="printImage()">
+                <span class="material-icons-round text-xl">print</span>Cetak Gambar
+            </button>
+        </section>
+
+        <!-- TAB: Riwayat -->
+        <section id="tabHistory" class="tab-panel" aria-label="Riwayat Cetak">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold">Riwayat Cetak</h2>
+                <button class="text-xs text-danger/70 hover:text-danger transition" onclick="clearHistory()" id="btnClearHistory" style="display:none">Hapus Semua</button>
+            </div>
+            <div id="historyList">
+                <div class="text-center py-16">
+                    <span class="material-icons-round text-5xl text-border block mb-3">history</span>
+                    <p class="text-sm text-muted">Belum ada riwayat cetak</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigasi Bawah -->
+    <nav class="fixed bottom-0 left-0 right-0 z-50 backdrop-blur-xl bg-bg/90 border-t border-border" aria-label="Navigasi utama">
+        <div class="max-w-lg mx-auto flex">
+            <button class="nav-btn active flex-1 flex flex-col items-center py-2.5 gap-0.5 text-muted" data-tab="connect" onclick="switchTab('connect')" aria-label="Koneksi">
+                <span class="material-icons-round text-xl">bluetooth</span>
+                <span class="text-[10px] font-medium">Koneksi</span>
+            </button>
+            <button class="nav-btn flex-1 flex flex-col items-center py-2.5 gap-0.5 text-muted" data-tab="receipt" onclick="switchTab('receipt')" aria-label="Resi">
+                <span class="material-icons-round text-xl">receipt_long</span>
+                <span class="text-[10px] font-medium">Resi</span>
+            </button>
+            <button class="nav-btn flex-1 flex flex-col items-center py-2.5 gap-0.5 text-muted" data-tab="image" onclick="switchTab('image')" aria-label="Gambar">
+                <span class="material-icons-round text-xl">image</span>
+                <span class="text-[10px] font-medium">Gambar</span>
+            </button>
+            <button class="nav-btn flex-1 flex flex-col items-center py-2.5 gap-0.5 text-muted" data-tab="history" onclick="switchTab('history')" aria-label="Riwayat">
+                <span class="material-icons-round text-xl">schedule</span>
+                <span class="text-[10px] font-medium">Riwayat</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+    /* ============================================================
+       STATE & KONFIGURASI
+    ============================================================ */
+    const state = {
+        printer: {
+            device: null, server: null, service: null, characteristic: null,
+            connected: false, name: '', width: 384, charsPerLine: 32
+        },
+        receipt: {
+            items: [
+                { name: 'Nasi Goreng Spesial', qty: 2, price: 18000 },
+                { name: 'Es Teh Manis', qty: 2, price: 5000 },
+                { name: 'Kerupuk', qty: 3, price: 2000 }
+            ]
+        },
+        image: { original: null, monoData: null, width: 0, height: 0 },
+        history: JSON.parse(localStorage.getItem('printbot_history') || '[]')
+    };
+
+    /* ============================================================
+       UTILITAS
+    ============================================================ */
+    // Konversi teks ke byte Latin-1 untuk printer
+    function textToBytes(text) {
+        const bytes = [];
+        for (let i = 0; i < text.length; i++) {
+            const code = text.charCodeAt(i);
+            bytes.push(code > 255 ? 63 : code); // '?' untuk karakter non-Latin
+        }
+        return new Uint8Array(bytes);
+    }
+
+    // Format angka ke Rupiah
+    function formatRp(n) {
+        return n.toLocaleString('id-ID');
+    }
+
+    // Padding kanan
+    function padR(str, len) {
+        str = String(str);
+        return str + ' '.repeat(Math.max(0, len - str.length));
+    }
+    // Padding kiri
+    function padL(str, len) {
+        str = String(str);
+        return ' '.repeat(Math.max(0, len - str.length)) + str;
+    }
+
+    // Buat garis pemisah
+    function separator(char = '-') {
+        return char.repeat(state.printer.charsPerLine);
+    }
+
+    // Generate nomor transaksi
+    function generateTrxNo() {
+        const now = new Date();
+        const date = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+        const rand = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0');
+        return `TRX-${date}-${rand}`;
+    }
+
+    // Format tanggal & waktu
+    function formatDateTime(d) {
+        return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    // Ratakan teks di tengah
+    function centerText(text, lineLen) {
+        const pad = Math.max(0, Math.floor((lineLen - text.length) / 2));
+        return ' '.repeat(pad) + text;
+    }
+
+    /* ============================================================
+       TOAST NOTIFIKASI
+    ============================================================ */
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 350);
+        }, 3000);
+    }
+
+    /* ============================================================
+       MODAL
+    ============================================================ */
+    function showModal(title, desc) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalDesc').textContent = desc;
+        document.getElementById('printModal').classList.add('show');
+    }
+    function hideModal() {
+        document.getElementById('printModal').classList.remove('show');
+    }
+
+    /* ============================================================
+       NAVIGASI TAB
+    ============================================================ */
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    }
+
+    /* ============================================================
+       BLUETOOTH - KONEKSI & PENGIRIM DATA
+    ============================================================ */
+    const SPP_SERVICE = '00001101-0000-1000-8000-00805f9b34fb';
+
+    async function handleConnect() {
+        if (!navigator.bluetooth) {
+            showToast('Browser tidak mendukung Bluetooth. Gunakan Chrome/Edge.', 'error');
+            return;
+        }
+        if (state.printer.connected) {
+            handleDisconnect();
+            return;
+        }
+
+        const btn = document.getElementById('btnConnect');
+        const btnText = document.getElementById('btnConnectText');
+        btn.disabled = true;
+        btnText.textContent = 'Mencari printer...';
+
+        try {
+            const device = await navigator.bluetooth.requestDevice({
+                acceptAllDevices: true,
+                optionalServices: [SPP_SERVICE]
+            });
+
+            btnText.textContent = 'Menghubungkan...';
+            state.printer.device = device;
+
+            // Event disconnect
+            device.addEventListener('gattserverdisconnected', () => {
+                state.printer.connected = false;
+                updateConnectionUI();
+                showToast('Printer terputus', 'error');
+            });
+
+            const server = await device.gatt.connect();
+            state.printer.server = server;
+
+            let service;
+            try {
+                service = await server.getPrimaryService(SPP_SERVICE);
+            } catch (e) {
+                // Coba service lain yang tersedia
+                const services = await server.getPrimaryServices();
+                if (services.length === 0) throw new Error('Tidak ada service Bluetooth ditemukan');
+                service = services[0];
+            }
+            state.printer.service = service;
+
+            // Cari karakteristik yang bisa ditulis
+            const characteristics = await service.getCharacteristics();
+            let writeChar = null;
+            for (const char of characteristics) {
+                if (char.properties.writeWithoutResponse) { writeChar = char; break; }
+                if (char.properties.write) { writeChar = char; }
+            }
+            if (!writeChar) throw new Error('Printer tidak mendukung penulisan data');
+
+            state.printer.characteristic = writeChar;
+            state.printer.connected = true;
+            state.printer.name = device.name || 'Printer Tidak Dikenal';
+            updateConnectionUI();
+            showToast('Printer berhasil terhubung!', 'success');
+
+        } catch (err) {
+            if (err.name !== 'NotFoundError') {
+                showToast('Gagal: ' + err.message, 'error');
+            }
+            state.printer.device = null;
+            state.printer.connected = false;
+        } finally {
+            btn.disabled = false;
+            btnText.textContent = state.printer.connected ? 'Putuskan Koneksi' : 'Cari Printer Bluetooth';
+        }
+    }
+
+    async function handleDisconnect() {
+        try {
+            if (state.printer.device && state.printer.device.gatt.connected) {
+                state.printer.device.gatt.disconnect();
+            }
+        } catch (e) { /* abaikan */ }
+        state.printer.connected = false;
+        state.printer.device = null;
+        state.printer.server = null;
+        state.printer.service = null;
+        state.printer.characteristic = null;
+        updateConnectionUI();
+        showToast('Koneksi printer terputus', 'info');
+        document.getElementById('btnConnectText').textContent = 'Cari Printer Bluetooth';
+    }
+
+    function updateConnectionUI() {
+        const dot = document.getElementById('headerDot');
+        const text = document.getElementById('headerText');
+        const info = document.getElementById('printerInfo');
+
+        if (state.printer.connected) {
+            dot.className = 'status-dot connected';
+            text.textContent = 'Terhubung';
+            info.classList.remove('hidden');
+            document.getElementById('printerName').textContent = state.printer.name;
+            document.getElementById('printerId').textContent = state.printer.device.id.substring(0, 20) + '...';
+            document.getElementById('btnConnectText').textContent = 'Putuskan Koneksi';
+        } else {
+            dot.className = 'status-dot disconnected';
+            text.textContent = 'Belum terhubung';
+            info.classList.add('hidden');
+        }
+    }
+
+    // Kirim data ke printer dengan chunking
+    async function sendToPrinter(data) {
+        if (!state.printer.connected || !state.printer.characteristic) {
+            throw new Error('Printer tidak terhubung');
+        }
+        const char = state.printer.characteristic;
+        const CHUNK = 100;
+        for (let i = 0; i < data.length; i += CHUNK) {
+            const chunk = data.slice(i, Math.min(i + CHUNK, data.length));
+            if (char.properties.writeWithoutResponse) {
+                await char.writeValueWithoutResponse(chunk);
+            } else {
+                await char.writeValue(chunk);
+            }
+            await new Promise(r => setTimeout(r, 20));
+        }
+    }
+
+    /* ============================================================
+       ESC/POS - PERINTAH PRINTER
+    ============================================================ */
+    const ESC = {
+        INIT:       new Uint8Array([0x1B, 0x40]),
+        CENTER:     new Uint8Array([0x1B, 0x61, 0x01]),
+        LEFT:       new Uint8Array([0x1B, 0x61, 0x00]),
+        RIGHT:      new Uint8Array([0x1B, 0x61, 0x02]),
+        BOLD_ON:    new Uint8Array([0x1B, 0x45, 0x01]),
+        BOLD_OFF:   new Uint8Array([0x1B, 0x45, 0x00]),
+        UNDER_ON:   new Uint8Array([0x1B, 0x2D, 0x01]),
+        UNDER_OFF:  new Uint8Array([0x1B, 0x2D, 0x00]),
+        DOUBLE:     new Uint8Array([0x1D, 0x21, 0x11]),
+        NORMAL:     new Uint8Array([0x1D, 0x21, 0x00]),
+        FEED:       new Uint8Array([0x0A]),
+        FEED3:      new Uint8Array([0x0A, 0x0A, 0x0A]),
+        FEED5:      new Uint8Array([0x0A, 0x0A, 0x0A, 0x0A, 0x0A]),
+        CUT:        new Uint8Array([0x1D, 0x56, 0x00]),
+    };
+
+    // Gabungkan beberapa Uint8Array
+    function concatArrays(...arrays) {
+        let totalLen = 0;
+        for (const a of arrays) totalLen += a.length;
+        const result = new Uint8Array(totalLen);
+        let offset = 0;
+        for (const a of arrays) {
+            result.set(a, offset);
+            offset += a.length;
+        }
+        return result;
+    }
+
+    // Buat perintah cetak teks dengan alignment
+    function textLine(text, align = 'left') {
+        const alignCmd = align === 'center' ? ESC.CENTER : align === 'right' ? ESC.RIGHT : ESC.LEFT;
+        return concatArrays(alignCmd, textToBytes(text), ESC.FEED);
+    }
+
+    // Buat perintah cetak teks tebal
+    function boldText(text, align = 'left') {
+        const alignCmd = align === 'center' ? ESC.CENTER : align === 'right' ? ESC.RIGHT : ESC.LEFT;
+        return concatArrays(alignCmd, ESC.BOLD_ON, textToBytes(text), ESC.BOLD_OFF, ESC.FEED);
+    }
+
+    // Buat perintah cetak teks ukuran ganda
+    function doubleText(text, align = 'center') {
+        const alignCmd = align === 'center' ? ESC.CENTER : align === 'right' ? ESC.RIGHT : ESC.LEFT;
+        return concatArrays(alignCmd, ESC.DOUBLE, ESC.BOLD_ON, textToBytes(text), ESC.BOLD_OFF, ESC.NORMAL, ESC.FEED);
+    }
+
+    /* ============================================================
+       CETAK TES
+    ============================================================ */
+    async function printTest() {
+        if (!state.printer.connected) { showToast('Printer tidak terhubung!', 'error'); return; }
+        showModal('Mencetak Tes...', 'Mengirim halaman tes ke printer');
+        try {
+            const L = state.printer.charsPerLine;
+            const data = concatArrays(
+                ESC.INIT,
+                ESC.FEED,
+                doubleText('TES PRINT', 'center'),
+                boldText(separator('='), 'left'),
+                textLine(centerText('PrintBot v1.0', L), 'left'),
+                textLine(centerText('Bluetooth Thermal Printer', L), 'left'),
+                boldText(separator('-'), 'left'),
+                textLine('Printer : ' + state.printer.name),
+                textLine('Lebar   : ' + (state.printer.width === 384 ? '58mm' : '80mm')),
+                textLine('Karakter: ' + L + '/baris'),
+                textLine('Waktu   : ' + formatDateTime(new Date())),
+                boldText(separator('-'), 'left'),
+                ESC.BOLD_ON,
+                textLine('Teks Tebal (Bold)'),
+                ESC.BOLD_OFF,
+                ESC.UNDER_ON,
+                textLine('Teks Garis Bawah'),
+                ESC.UNDER_OFF,
+                ESC.DOUBLE,
+                textLine('Teks Besar (Double)'),
+                ESC.NORMAL,
+                boldText(separator('='), 'left'),
+                textLine(centerText('Cetak tes berhasil!', L), 'left'),
+                ESC.FEED5,
+                ESC.CUT
+            );
+            await sendToPrinter(data);
+            addHistory('Tes Cetak', 'success');
+            showToast('Cetak tes berhasil!', 'success');
+        } catch (err) {
+            addHistory('Tes Cetak', 'error');
+            showToast('Gagal mencetak: ' + err.message, 'error');
+        } finally {
+            hideModal();
+        }
+    }
+
+    /* ============================================================
+       RESI - MANAJEMEN ITEM
+    ============================================================ */
+    function renderItems() {
+        const container = document.getElementById('itemsList');
+        container.innerHTML = '';
+        state.receipt.items.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'item-row bg-bg rounded-xl p-3 border border-border';
+            row.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-muted font-medium">Item #${idx + 1}</span>
+                    <button class="text-danger/60 hover:text-danger transition" onclick="removeItem(${idx})" aria-label="Hapus item">
+                        <span class="material-icons-round text-lg">close</span>
+                    </button>
+                </div>
+                <input type="text" class="field-input text-sm mb-2" placeholder="Nama item" value="${item.name}" oninput="updateItem(${idx},'name',this.value)">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" class="field-input text-sm" placeholder="Qty" value="${item.qty}" min="1" oninput="updateItem(${idx},'qty',parseInt(this.value)||1)">
+                    <input type="number" class="field-input text-sm" placeholder="Harga" value="${item.price}" min="0" oninput="updateItem(${idx},'price',parseInt(this.value)||0)">
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function addItem() {
+        state.receipt.items.push({ name: '', qty: 1, price: 0 });
+        renderItems();
+        updateReceiptPreview();
+        // Fokus ke input nama item terbaru
+        setTimeout(() => {
+            const inputs = document.querySelectorAll('#itemsList .item-row:last-child input');
+            if (inputs[0]) inputs[0].focus();
+        }, 100);
+    }
+
+    function removeItem(idx) {
+        if (state.receipt.items.length <= 1) {
+            showToast('Minimal harus ada 1 item', 'error');
+            return;
+        }
+        state.receipt.items.splice(idx, 1);
+        renderItems();
+        updateReceiptPreview();
+    }
+
+    function updateItem(idx, field, value) {
+        state.receipt.items[idx][field] = value;
+        updateReceiptPreview();
+    }
+
+    /* ============================================================
+       RESI - GENERATE TEKS & PREVIEW
+    ============================================================ */
+    function generateReceiptText() {
+        const L = state.printer.charsPerLine;
+        const storeName = document.getElementById('storeName').value || 'TOKO';
+        const storeAddr = document.getElementById('storeAddr').value || '';
+        const storePhone = document.getElementById('storePhone').value || '';
+        const cashier = document.getElementById('cashierName').value || '-';
+        const trxNo = document.getElementById('trxNo').value || generateTrxNo();
+        const discount = parseInt(document.getElementById('discount').value) || 0;
+        const payMethod = document.getElementById('payMethod').value;
+        const amountPaid = parseInt(document.getElementById('amountPaid').value) || 0;
+
+        let lines = [];
+        lines.push({ text: centerText(storeName, L), style: 'double', align: 'center' });
+        if (storeAddr) lines.push({ text: centerText(storeAddr, L), style: 'normal', align: 'center' });
+        if (storePhone) lines.push({ text: centerText(storePhone, L), style: 'normal', align: 'center' });
+        lines.push({ text: separator('='), style: 'bold' });
+
+        lines.push({ text: `No   : ${trxNo}` });
+        lines.push({ text: `Tgl  : ${formatDateTime(new Date())}` });
+        lines.push({ text: `Kasir: ${cashier}` });
+        lines.push({ text: separator('-'), style: 'bold' });
+
+        // Header item
+        const nameW = Math.max(8, L - 15);
+        const qtyW = 4;
+        const priceW = L - nameW - qtyW - 2;
+        lines.push({ text: padR('Item', nameW) + ' ' + padR('Qty', qtyW) + ' ' + padL('Harga', priceW), style: 'bold' });
+        lines.push({ text: separator('-'), style: 'bold' });
+
+        // Items
+        let subtotal = 0;
+        for (const item of state.receipt.items) {
+            if (!item.name) continue;
+            const lineTotal = item.qty * item.price;
+            subtotal += lineTotal;
+            lines.push({ text: padR(item.name, nameW) + ' ' + padR(item.qty + 'x', qtyW) + ' ' + padL(formatRp(lineTotal), priceW) });
+        }
+
+        lines.push({ text: separator('-'), style: 'bold' });
+
+        // Totals
+        const totalW = L - 14;
+        lines.push({ text: padR('Subtotal', totalW) + ': ' + padL(formatRp(subtotal), 11) });
+        if (discount > 0) {
+            lines.push({ text: padR('Diskon', totalW) + ': -' + padL(formatRp(discount), 10) });
+        }
+        const total = Math.max(0, subtotal - discount);
+        lines.push({ text: padR('TOTAL', totalW) + ': ' + padL(formatRp(total), 11), style: 'bold' });
+        lines.push({ text: separator('='), style: 'bold' });
+
+        lines.push({ text: `Metode: ${payMethod}` });
+        if (payMethod === 'Tunai') {
+            lines.push({ text: padR('Dibayar', totalW) + ': ' + padL(formatRp(amountPaid), 11) });
+            const change = amountPaid - total;
+            lines.push({ text: padR('Kembali', totalW) + ': ' + padL(formatRp(Math.max(0, change)), 11) });
+        } else {
+            lines.push({ text: padR('Dibayar', totalW) + ': ' + padL(formatRp(total), 11) });
+        }
+
+        lines.push({ text: separator('=') });
+        lines.push({ text: centerText('Terima Kasih!', L), style: 'bold', align: 'center' });
+        lines.push({ text: centerText('Barang yang sudah dibeli', L), align: 'center' });
+        lines.push({ text: centerText('tidak dapat dikembalikan', L), align: 'center' });
+
+        return lines;
+    }
+
+    function updateReceiptPreview() {
+        const preview = document.getElementById('receiptPreview');
+        const lines = generateReceiptText();
+        let html = '';
+        for (const line of lines) {
+            let cls = '';
+            if (line.style === 'double') cls = 'style="font-size:15px;font-weight:bold;"';
+            else if (line.style === 'bold') cls = 'style="font-weight:bold;"';
+            // Escape HTML
+            const escaped = line.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            html += `<div ${cls}>${escaped || '&nbsp;'}</div>`;
+        }
+        preview.innerHTML = html;
+    }
+
+    /* ============================================================
+       RESI - CETAK
+    ============================================================ */
+    async function printReceipt() {
+        if (!state.printer.connected) { showToast('Hubungkan printer terlebih dahulu!', 'error'); switchTab('connect'); return; }
+
+        // Validasi item
+        const validItems = state.receipt.items.filter(i => i.name && i.price > 0);
+        if (validItems.length === 0) { showToast('Tambahkan minimal 1 item yang valid!', 'error'); return; }
+
+        showModal('Mencetak Resi...', 'Mengirim data resi ke printer');
+        try {
+            const lines = generateReceiptText();
+            const parts = [ESC.INIT, ESC.FEED];
+
+            for (const line of lines) {
+                if (line.style === 'double') {
+                    parts.push(doubleText(line.text, line.align || 'left'));
+                } else if (line.style === 'bold') {
+                    parts.push(boldText(line.text, line.align || 'left'));
+                } else {
+                    parts.push(textLine(line.text, line.align || 'left'));
+                }
+            }
+
+            parts.push(ESC.FEED5, ESC.CUT);
+            const data = concatArrays(...parts);
+            await sendToPrinter(data);
+            addHistory('Resi - ' + document.getElementById('storeName').value, 'success');
+            showToast('Resi berhasil dicetak!', 'success');
+        } catch (err) {
+            addHistory('Resi - ' + document.getElementById('storeName').value, 'error');
+            showToast('Gagal mencetak resi: ' + err.message, 'error');
+        } finally {
+            hideModal();
+        }
+    }
+
+    /* ============================================================
+       GAMBAR - PROSES & KONVERSI
+    ============================================================ */
+    function handleImageSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                state.image.original = img;
+                document.getElementById('imgOriginal').src = e.target.result;
+                document.getElementById('imgDropZone').classList.add('hidden');
+                document.getElementById('imgControls').classList.remove('hidden');
+                document.getElementById('imgPreviewArea').classList.remove('hidden');
+                document.getElementById('btnPrintImg').classList.remove('hidden');
+                processImage();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function processImage() {
+        if (!state.image.original) return;
+
+        const threshold = parseInt(document.getElementById('imgThreshold').value);
+        document.getElementById('threshVal').textContent = threshold;
+
+        const img = state.image.original;
+        const printWidth = state.printer.width;
+        const ratio = img.height / img.width;
+        const printHeight = Math.min(Math.round(printWidth * ratio), 500); // Batas tinggi maksimal
+
+        // Gambar ke canvas tersembunyi untuk proses
+        const canvas = document.createElement('canvas');
+        canvas.width = printWidth;
+        canvas.height = printHeight;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, printWidth, printHeight);
+
+        const imageData = ctx.getImageData(0, 0, printWidth, printHeight);
+        const data = imageData.data;
+
+        // Konversi ke grayscale dengan Floyd-Steinberg dithering
+        const gray = new Float32Array(printWidth * printHeight);
+        for (let i = 0; i < printWidth * printHeight; i++) {
+            gray[i] = data[i*4] * 0.299 + data[i*4+1] * 0.587 + data[i*4+2] * 0.114;
+        }
+
+        // Floyd-Steinberg Dithering
+        for (let y = 0; y < printHeight; y++) {
+            for (let x = 0; x < printWidth; x++) {
+                const idx = y * printWidth + x;
+                const old = gray[idx];
+                const nw = old < threshold ? 0 : 255;
+                gray[idx] = nw;
+                const err = old - nw;
+                if (x + 1 < printWidth) gray[idx + 1] += err * 7 / 16;
+                if (y + 1 < printHeight) {
+                    if (x - 1 >= 0) gray[(y+1)*printWidth + (x-1)] += err * 3 / 16;
+                    gray[(y+1)*printWidth + x] += err * 5 / 16;
+                    if (x + 1 < printWidth) gray[(y+1)*printWidth + (x+1)] += err * 1 / 16;
+                }
+            }
+        }
+
+        state.image.monoData = gray;
+        state.image.width = printWidth;
+        state.image.height = printHeight;
+
+        // Tampilkan preview monokrom
+        const monoCanvas = document.getElementById('canvasMono');
+        monoCanvas.width = printWidth;
+        monoCanvas.height = printHeight;
+        const mCtx = monoCanvas.getContext('2d');
+        const mImgData = mCtx.createImageData(printWidth, printHeight);
+        for (let i = 0; i < printWidth * printHeight; i++) {
+            const v = gray[i] < 128 ? 0 : 255;
+            mImgData.data[i*4] = v;
+            mImgData.data[i*4+1] = v;
+            mImgData.data[i*4+2] = v;
+            mImgData.data[i*4+3] = 255;
+        }
+        mCtx.putImageData(mImgData, 0, 0);
+    }
+
+    function clearImage() {
+        state.image.original = null;
+        state.image.monoData = null;
+        document.getElementById('imgInput').value = '';
+        document.getElementById('imgDropZone').classList.remove('hidden');
+        document.getElementById('imgControls').classList.add('hidden');
+        document.getElementById('imgPreviewArea').classList.add('hidden');
+        document.getElementById('btnPrintImg').classList.add('hidden');
+    }
+
+    /* ============================================================
+       GAMBAR - CETAK (ESC/POS Raster)
+    ============================================================ */
+    async function printImage() {
+        if (!state.printer.connected) { showToast('Hubungkan printer terlebih dahulu!', 'error'); switchTab('connect'); return; }
+        if (!state.image.monoData) { showToast('Pilih gambar terlebih dahulu!', 'error'); return; }
+
+        showModal('Mencetak Gambar...', 'Mengkonversi dan mengirim gambar');
+        try {
+            const { monoData, width, height } = state.image;
+            const bytesPerLine = Math.ceil(width / 8);
+
+            // Potong gambar per baris jika terlalu tinggi (mencegah buffer overflow)
+            const MAX_LINES = 64; // Baris per chunk
+            const parts = [ESC.INIT, ESC.FEED];
+
+            // Center gambar
+            parts.push(ESC.CENTER);
+
+            for (let startY = 0; startY < height; startY += MAX_LINES) {
+                const chunkH = Math.min(MAX_LINES, height - startY);
+                const bitmapSize = bytesPerLine * chunkH;
+                const bitmap = new Uint8Array(bitmapSize);
+
+                for (let y = 0; y < chunkH; y++) {
+                    for (let x = 0; x < width; x++) {
+                        const srcIdx = (startY + y) * width + x;
+                        if (monoData[srcIdx] < 128) { // Piksel hitam
+                            const byteIdx = y * bytesPerLine + Math.floor(x / 8);
+                            const bitIdx = 7 - (x % 8);
+                            bitmap[byteIdx] |= (1 << bitIdx);
+                        }
+                    }
+                }
+
+                // Header perintah raster: 1D 76 30 00 xL xH yL yH [data]
+                const header = new Uint8Array([
+                    0x1D, 0x76, 0x30, 0x00,
+                    bytesPerLine & 0xFF, (bytesPerLine >> 8) & 0xFF,
+                    chunkH & 0xFF, (chunkH >> 8) & 0xFF
+                ]);
+
+                parts.push(concatArrays(header, bitmap));
+            }
+
+            parts.push(ESC.FEED5, ESC.CUT);
+            const data = concatArrays(...parts);
+            await sendToPrinter(data);
+            addHistory('Gambar (' + width + 'x' + height + ')', 'success');
+            showToast('Gambar berhasil dicetak!', 'success');
+        } catch (err) {
+            addHistory('Gambar', 'error');
+            showToast('Gagal mencetak gambar: ' + err.message, 'error');
+        } finally {
+            hideModal();
+        }
+    }
+
+    /* ============================================================
+       RIWAYAT CETAK
+    ============================================================ */
+    function addHistory(description, status) {
+        const entry = {
+            id: Date.now(),
+            description,
+            status, // 'success' atau 'error'
+            time: new Date().toLocaleString('id-ID')
+        };
+        state.history.unshift(entry);
+        if (state.history.length > 50) state.history.pop(); // Batas 50 entry
+        localStorage.setItem('printbot_history', JSON.stringify(state.history));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('historyList');
+        const btnClear = document.getElementById('btnClearHistory');
+
+        if (state.history.length === 0) {
+            btnClear.style.display = 'none';
+            container.innerHTML = `
+                <div class="text-center py-16">
+                    <span class="material-icons-round text-5xl text-border block mb-3">history</span>
+                    <p class="text-sm text-muted">Belum ada riwayat cetak</p>
+                </div>`;
+            return;
+        }
+
+        btnClear.style.display = 'block';
+        container.innerHTML = state.history.map(entry => `
+            <div class="history-item bg-card rounded-xl border border-border p-4 mb-2.5">
+                <div class="flex items-start justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center ${entry.status === 'success' ? 'bg-success/10' : 'bg-danger/10'}">
+                            <span class="material-icons-round text-lg ${entry.status === 'success' ? 'text-success' : 'text-danger'}">
+                                ${entry.status === 'success' ? 'check_circle' : 'error'}
+                            </span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-txt">${entry.description}</p>
+                            <p class="text-xs text-muted mt-0.5">${entry.time}</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${entry.status === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}">
+                        ${entry.status === 'success' ? 'Berhasil' : 'Gagal'}
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function clearHistory() {
+        state.history = [];
+        localStorage.removeItem('printbot_history');
+        renderHistory();
+        showToast('Riwayat dihapus', 'info');
+    }
+
+    /* ============================================================
+       INISIALISASI
+    ============================================================ */
+    function init() {
+        // Set nomor transaksi otomatis
+        document.getElementById('trxNo').value = generateTrxNo();
+
+        // Render item awal
+        renderItems();
+
+        // Render preview resi
+        updateReceiptPreview();
+
+        // Render riwayat
+        renderHistory();
+
+        // Cek dukungan Bluetooth
+        if (!navigator.bluetooth) {
+            showToast('Web Bluetooth tidak didukung. Gunakan Chrome/Edge di Android.', 'error', 6000);
+            document.getElementById('btnConnect').disabled = true;
+            document.getElementById('btnConnectText').textContent = 'Tidak Didukung';
+        }
+
+        // Drag & drop untuk gambar
+        const dropZone = document.getElementById('imgDropZone');
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const input = document.getElementById('imgInput');
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+                handleImageSelect({ target: input });
+            }
+        });
+    }
+
+    // Jalankan saat DOM siap
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
